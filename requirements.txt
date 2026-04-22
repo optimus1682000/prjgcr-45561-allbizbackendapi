@@ -1,0 +1,5 @@
+# https://pypi.org/project/fastapi
+fastapi[standard]==0.116.1
+
+# https://pypi.org/project/uvicorn
+uvicorn==0.35.0
