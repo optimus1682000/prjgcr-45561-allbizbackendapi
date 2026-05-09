@@ -4,8 +4,15 @@
 # https://pypi.org/project/uvicorn
 #uvicorn==0.35.0
 
-fastapi==0.109.0
+
+# Web Framework
+fastapi==0.109.0cd
 uvicorn[standard]==0.27.0
+
+# Database & ORM
 sqlalchemy==2.0.25
-google-cloud-sql-connector[pg8000]==1.6.0
-pg8000==1.30.3
+pg8000==1.31.5
+
+# Cloud SQL Connection
+# This library manages IAM-based secure connections to your instance
+cloud-sql-python-connector[pg8000]==1.20.2
