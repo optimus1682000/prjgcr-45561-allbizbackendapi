@@ -3,3 +3,9 @@ fastapi[standard]==0.116.1
 
 # https://pypi.org/project/uvicorn
 uvicorn==0.35.0
+
+sqlalchemy
+
+google-cloud-sql-connector[pg8000]
+edd 
+pg8000
