@@ -1,5 +1,6 @@
 name: CI/CD-Deploy to Google Cloud Run
 on:
+  workflow_dispatch: # Allows manual triggering from CLI, API, or GitHub UI
   push:
     branches:
       - main
