@@ -1,0 +1,54 @@
+name: CI/CD-Deploy to Google Cloud Run
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+env:
+  PROJECT_ID: prjgcr-45561-allbizbackendapi
+  REGION: us-central1           # e.g., asia-southeast1 or us-central1
+  SERVICE_NAME: allbiz-backend-api    # e.g., allbizbackendapi
+
+concurrency:
+  group: cloud-run-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    name: Build and Deploy to Cloud Run
+
+    # Required for Workload Identity Federation (OIDC token generation)
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud via WIF
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+          workload_identity_provider: "projects/671308873463/locations/global/workloadIdentityPools/github-pool/providers/github-provider"
+          service_account: "github-actions-deployer@prjgcr-45561-allbizbackendapi.iam.gserviceaccount.com"
+
+      - name: Deploy to Cloud Run
+        id: deploy        
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+          service: ${{ env.SERVICE_NAME }}
+          region: ${{ env.REGION }}
+          source: ./
+          wait: true
+
+      - name: Show Cloud Run Service URL
+        run: echo "Deployed to ${{ steps.deploy.outputs.url }}"
+
+
