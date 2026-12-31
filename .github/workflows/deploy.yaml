@@ -78,7 +78,7 @@ jobs:
           project_id: ${{ env.PROJECT_ID }}
           service: ${{ env.GCR_SERVICE_NAME }}
           region: ${{ env.REGION }}
-          image: ${{env.REGION}}-docker.pkg.dev/${{env.PROJECT_ID}}/${{env.GAR_REPOSITORY}}/${{env.SERVICE_NAME}}:${{GITHUB_SHA}}
+          image: ${{env.REGION}}-docker.pkg.dev/${{env.PROJECT_ID}}/${{env.GAR_REPOSITORY}}/${{env.GCR_SERVICE_NAME}}:${{github.sha}}
           wait: true
 
       - name: Show Cloud Run Service URL
