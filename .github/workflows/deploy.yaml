@@ -11,7 +11,8 @@ permissions:
 env:
   PROJECT_ID: prjgcr-45561-allbizbackendapi
   REGION: us-central1           # e.g., asia-southeast1 or us-central1
-  SERVICE_NAME: allbiz-backend-api    # e.g., allbizbackendapi
+  GCR_SERVICE_NAME: allbiz-backend-api    # aws: cloud run service name
+  GAR_REPOSITORY: backend-api     # Existing Artifact Registry repository
 
 concurrency:
   group: cloud-run-production
@@ -39,14 +40,45 @@ jobs:
           workload_identity_provider: "projects/671308873463/locations/global/workloadIdentityPools/github-pool/providers/github-provider"
           service_account: "github-actions-deployer@prjgcr-45561-allbizbackendapi.iam.gserviceaccount.com"
 
-      - name: Deploy to Cloud Run
-        id: deploy        
+      # -------------------------------------
+      # Step 3: Set up Google Cloud CLI
+      # -------------------------------------
+      - name: Set up Google Cloud SDK
+        uses: google-github-actions/setup-gcloud@v3
+      # -------------------------------------
+      # Step 4: Authenticate Docker
+      # -------------------------------------
+      - name: Authenticate Docker to Artifact Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGION }}-docker.pkg.dev
+          username: oauth2accesstoken
+          password: ${{ steps.auth.outputs.access_token }}
+      # -------------------------------------
+      # Step 5: Build Docker image
+      # -------------------------------------
+      - name: Build Docker image
+        run: |
+          IMAGE="${{env.REGION}}-docker.pkg.dev/${{env.PROJECT_ID}}/${{env.GAR_REPOSITORY}}/${{env.GCR_SERVICE_NAME}}:${{env.GITHUB_SHA}}"
+          docker build -t "$IMAGE" .
+      # -------------------------------------
+      # Step 6: Push Docker image
+      # -------------------------------------
+      - name: Push Docker image
+        run: |
+          IMAGE="${{env.REGION}}-docker.pkg.dev/${{env.PROJECT_ID}}/${{env.GAR_REPOSITORY}}/${{env.GCR_SERVICE_NAME}}:${{env.GITHUB_SHA}}"
+          docker push "$IMAGE"
+      # -------------------------------------
+      # Step 7: Deploy to Cloud Run
+      # -------------------------------------
+      - name: Deploy application to Cloud Run
+        id: deploy
         uses: google-github-actions/deploy-cloudrun@v2
         with:
           project_id: ${{ env.PROJECT_ID }}
-          service: ${{ env.SERVICE_NAME }}
+          service: ${{ env.GCR_SERVICE_NAME }}
           region: ${{ env.REGION }}
-          source: ./
+          image: ${{env.REGION}}-docker.pkg.dev/${{env.PROJECT_ID}}/${{env.GAR_REPOSITORY}}/${{env.SERVICE_NAME}}:${{GITHUB_SHA}}
           wait: true
 
       - name: Show Cloud Run Service URL
