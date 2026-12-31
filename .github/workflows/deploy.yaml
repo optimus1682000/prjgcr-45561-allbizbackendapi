@@ -39,7 +39,7 @@ jobs:
           project_id: ${{ env.PROJECT_ID }}
           workload_identity_provider: "projects/671308873463/locations/global/workloadIdentityPools/github-pool/providers/github-provider"
           service_account: "github-actions-deployer@prjgcr-45561-allbizbackendapi.iam.gserviceaccount.com"
-
+          token_format: 'access_token' # <--- CRITICAL: This must be present
       # -------------------------------------
       # Step 3: Set up Google Cloud CLI
       # -------------------------------------
