@@ -15,13 +15,18 @@ DB_NAME = os.environ.get("DB_NAME")
 connector = Connector(refresh_strategy="LAZY")
 
 def getconn():
-    conn = connector.connect(
-        INSTANCE_CONNECTION_NAME,
+    # Fetch the IAM Service Account email  (e.g. sa-name@project-id.iam.gserviceaccount.com)
+    db_user = os.environ["GCSQL_DB_USER"]
+    # Auto-convert db user email: PostgreSQL IAM usernames must truncate the ".gserviceaccount.com" suffix
+    if db_user.endswith(".gserviceaccount.com"):
+        db_user = db_user.replace(".gserviceaccount.com", "")
+        
+    conn = connector.connect(        
+        os.environ["INSTANCE_CONNECTION_NAME"], #INSTANCE_CONNECTION_NAME,
         "pg8000",  # Use "pymysql" for MySQL or "pytds" for SQL Server
-        user=DB_USER,
-        password=DB_PASS,
-        db=DB_NAME,
-        ip_type=IPTypes.PUBLIC  # Or IPTypes.PRIVATE if using a VPC connector
+        user=db_user, # password=DB_PASS, #db=DB_NAME, <--- 2. CRITICAL: Notice 'password' is completely removed
+        enable_iam_auth=True, # <--- 1. CRITICAL: Enables passwordless IAM Auth
+        db=os.environ["DB_NAME"]  #,ip_type=IPTypes.PUBLIC  # Or IPTypes.PRIVATE if using a VPC connector
     )
     return conn
 
